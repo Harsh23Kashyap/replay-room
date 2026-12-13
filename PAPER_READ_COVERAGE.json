@@ -1,0 +1,76 @@
+{
+  "paper": {
+    "title": "Policy as Data: Replay-Based Policy Dual Averaging via Advantage Regression",
+    "version": "arXiv:2610.04638v1",
+    "pages": 48,
+    "layout_lines": 3239,
+    "read_ranges": [
+      [
+        1,
+        400
+      ],
+      [
+        401,
+        850
+      ],
+      [
+        851,
+        1020
+      ],
+      [
+        1021,
+        1200
+      ],
+      [
+        1201,
+        1420
+      ],
+      [
+        1421,
+        1690
+      ],
+      [
+        1691,
+        1950
+      ],
+      [
+        1951,
+        2200
+      ],
+      [
+        2201,
+        2440
+      ],
+      [
+        2441,
+        2690
+      ],
+      [
+        2691,
+        2950
+      ],
+      [
+        2951,
+        3239
+      ]
+    ],
+    "coverage": "Full extracted text to EOF, including proofs, tables, captions and references. Figures have not yet been visually inspected.",
+    "pdf_sha256": "884e49f17914fe43a56033798b1e8485068e6b8b15998313f1d47febed97c55c",
+    "text_sha256": "d9ff8ca3e65355e52d9cc6a227fc07c12322dd0b3a2106b52efc03ad425ab691",
+    "extraction_warning": "Font type/embedded-font mismatch emitted by pdftotext; exit zero; readable extraction."
+  },
+  "code": {
+    "repository": "https://github.com/InsultedByMaths/rda2c",
+    "commit": "fab78459f9a84f0d9d212858faed252d172dd543",
+    "license": "MIT; retain Nianli Peng/RDA2C and CleanRL notices",
+    "files_read_to_eof": [
+      "LICENSE",
+      "README.md",
+      "rda2c_atari_gae.py"
+    ],
+    "atari_lines": 621,
+    "other_files": "Not read; no full repository coverage claim.",
+    "execution": "No source methods, training or experiment executed."
+  },
+  "study": "No protocol frozen, no results, no application or publication yet."
+}

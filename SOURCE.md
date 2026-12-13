@@ -1,0 +1,5 @@
+# Source boundary
+
+Peng, Gordon and Brantley: [Policy as Data](https://arxiv.org/abs/2610.04638v1), 2026. Native [rda2c](https://github.com/InsultedByMaths/rda2c) pinned fab78459f9a84f0d9d212858faed252d172dd543. Unchanged Atari source and MIT notices are in vendor/. The AST adapter executes only GPUReplayBuffer, update and temperature functions, plus the original normalization expression. It substitutes an authored CPU tabular agent and SGD. No EnvPool, CUDA graphs, Atari ROMs, full CNN or MuJoCo training is run. Native one-step updates do not fit the analytical targets to convergence. All reward matrices and sampled transitions are authored, not author benchmark data.
+
+The pooled arm borrows the idea of normalizing after replay retention, but is NOT the full MuJoCo implementation: that source normalizes a sampled regression batch with population standard deviation and uses continuous quadratic scores. The diagnostic uses the entire fixed window and sample standard deviation to isolate only the timing of normalization.
