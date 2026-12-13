@@ -4,7 +4,7 @@ Source: Peng, Gordon and Brantley, Policy as Data, arXiv2610.04638v1. Native Ata
 
 Question: when the underlying reward function is stationary but behavior policies change, how do rollout-normalized labels and pooled-normalized labels change the tabular regression target and entropy readout?
 
-Freeze 32 hash-seeded reward matrices, each with two states and three actions, four behavior rounds and 96 transitions per round. Cross each reward matrix with exploration mixtures 0.05, 0.2, 0.5, 0.8: 128 cases, 384 records per case. States are sampled uniformly; round behavior alternates between preferring low and high reward actions with state-specific permutations. Exact bandit advantages subtract each behavior policy's true expected reward. No critic noise or reward nonstationarity is added.
+Freeze 32 hash-seeded reward matrices, each with two states and three actions, four behavior rounds and 96 transitions per round. Cross each reward matrix with exploration mixtures 0.05, 0.2, 0.5, 0.8: 128 cases, 384 records per case. States are sampled uniformly; round behavior cycles through low, middle and high reward preferences with state-specific offsets. Exact bandit advantages subtract each behavior policy's true expected reward. No critic noise or reward nonstationarity is added.
 
 Arms on the identical sampled records:
 1. Rollout normalization: native Atari expression (rollout sample mean/std +1e-8), then conditional empirical mean per state/action.

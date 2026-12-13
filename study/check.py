@@ -20,6 +20,17 @@ assert len(cases) == len(records) == 128
 primary = []
 for case, rec in zip(cases, records):
     assert case['id'] == rec['id']
+    for t, block in enumerate(case['rounds']):
+        for s, policy in enumerate(block['policies']):
+            order = sorted(range(3), key=lambda a: case['rewards'][s][a])
+            preferred = order[(t+s)%3]
+            for a, prob in enumerate(policy):
+                close(prob, case['epsilon']/3 + (1-case['epsilon'] if a==preferred else 0),1e-12)
+        for row in block['observations']:
+            s, a = row['state'], row['action']
+            baseline = math.fsum(p*r for p,r in zip(block['policies'][s],case['rewards'][s]))
+            close(row['advantage'],case['rewards'][s][a]-baseline,1e-12)
+            close(row['behavior'],block['policies'][s][a],1e-12)
     rows = [r for block in case['rounds'] for r in block['observations']]
     raw = [r['advantage'] for r in rows]
     def standardize(values):
