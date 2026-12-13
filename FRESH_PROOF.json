@@ -1,0 +1,21 @@
+{
+  "paired_artifacts": [
+    {
+      "file": "records.json",
+      "sha256": "9831bf9a0f92349c059eaae7a779a48979b6ae7375c338d526c2280a7bf92a61",
+      "equal": true
+    },
+    {
+      "file": "summary.json",
+      "sha256": "0ded6d96fe4d15dd3653d1e6e252be42f94f81807cec4fb274c3fad94dd2259c",
+      "equal": true
+    }
+  ],
+  "independent_checker": "study/check.py passed for first and fresh outputs",
+  "protected_files": 11,
+  "source_pin": "fab78459f9a84f0d9d212858faed252d172dd543",
+  "protocol_commit": "b1b8ea1",
+  "first_science_commit": "410d473",
+  "native_source_unchanged": true,
+  "platform": "macOS-26.6-arm64-arm-64bit-Mach-O"
+}
