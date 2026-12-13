@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Inspect how rollout normalization changes replayed advantage labels. A finite diagnostic related to Policy as Data, with saved evidence and mixed outcomes."
+    />
+    <meta name="theme-color" content="#251e2b" />
+    <title>Replay Room · Advantage labels under a lens</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to replay inspector</a>
+    <header>
+      <a class="wordmark" href="#"
+        ><svg viewBox="0 0 30 30" aria-hidden="true">
+          <path d="M5 7h20M5 15h20M5 23h20M10 3v24M20 3v24" /></svg
+        >Replay Room</a
+      >
+      <nav aria-label="Project">
+        <a href="https://arxiv.org/abs/2610.04638v1">Paper ↗</a
+        ><a href="https://github.com/Harsh23Kashyap/replay-room"
+          >Code & evidence ↗</a
+        ><button id="theme" type="button" aria-pressed="false">
+          Light view
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="opening" aria-labelledby="title">
+        <div>
+          <p class="eyebrow">A diagnostic of RDA2C replay labels</p>
+          <h1 id="title">Same history.<br /><em>Different labels.</em></h1>
+          <p class="intro">
+            Normalize each rollout, or normalize the retained window? The timing
+            changes the action scores—even when rewards stay fixed.
+          </p>
+          <a class="primary" href="#desk"
+            >Inspect a replay <span aria-hidden="true">↓</span></a
+          >
+          <p class="byline">
+            An independent study by Harsh Kashyap, related to work by Peng,
+            Gordon & Brantley.
+          </p>
+        </div>
+        <div class="finding">
+          <p class="eyebrow">The result is mixed</p>
+          <p class="big-pair">
+            <strong>71</strong> wins <span>/</span> <strong>57</strong> losses
+          </p>
+          <p>
+            Pooled normalization versus rollout normalization, across 128
+            authored bandit cases.
+          </p>
+          <svg
+            class="interval"
+            viewBox="0 0 420 112"
+            role="img"
+            aria-labelledby="ci-title ci-desc"
+          >
+            <title id="ci-title">Mean reward difference and uncertainty</title>
+            <desc id="ci-desc">
+              Mean plus 0.00649; seed-cluster bootstrap 95 percent interval
+              minus 0.00201 to plus 0.01513, including zero.
+            </desc>
+            <path d="M35 55H385" class="axis" />
+            <path d="M114 25V83" class="zero" />
+            <path d="M80 55H345M80 42V68M345 42V68" class="ci" />
+            <circle cx="211" cy="55" r="7" />
+            <text x="114" y="104" text-anchor="middle">0</text>
+            <text x="35" y="20">−0.00201</text>
+            <text x="385" y="20" text-anchor="end">+0.01513</text>
+          </svg>
+          <p>
+            <strong>The interval includes zero.</strong> This study does not
+            establish an improvement over the paper’s method.
+          </p>
+        </div>
+      </section>
+      <div id="load-state" role="status">Loading saved evidence…</div>
+      <section id="desk" tabindex="-1" aria-labelledby="desk-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / Replay inspector</p>
+            <h2 id="desk-title">Follow the label history.</h2>
+          </div>
+          <p>
+            Exact empirical regression targets.<br />Authored two-state,
+            three-action bandits.
+          </p>
+        </div>
+        <div class="toolbar">
+          <label
+            >Show<select id="filter">
+              <option value="all">All 128 cases</option>
+              <option value="wins">Pooled wins</option>
+              <option value="losses">Pooled losses</option>
+            </select></label
+          ><label class="case-label"
+            >Saved case<select id="case"></select
+          ></label>
+          <div class="case-buttons">
+            <button id="previous" type="button" aria-label="Previous case">
+              ←</button
+            ><button id="next-case" type="button" aria-label="Next case">
+              →
+            </button>
+          </div>
+        </div>
+        <div id="case-caption" class="case-caption" role="status"></div>
+        <div class="workspace">
+          <div class="replay-panel">
+            <div class="panel-head">
+              <h3>Four retained rollouts</h3>
+              <div class="segmented" role="group" aria-label="State">
+                <button type="button" data-state="0" aria-pressed="true">
+                  State 0</button
+                ><button type="button" data-state="1" aria-pressed="false">
+                  State 1
+                </button>
+              </div>
+            </div>
+            <p class="muted">
+              Bars show each whole rollout’s raw advantage mean and spread.
+              These labels were collected under different behavior policies.
+            </p>
+            <div id="tapes"></div>
+            <div class="trace-controls">
+              <button id="play" type="button">Play history</button
+              ><button id="step" type="button">Next rollout</button
+              ><button id="rewind" type="button">Reset history</button
+              ><output id="progress">4 / 4 retained</output>
+            </div>
+            <div
+              class="action-pick"
+              role="group"
+              aria-label="Inspect action contributions"
+            >
+              <span>Trace an action</span
+              ><button type="button" data-action="0" aria-pressed="true">
+                A</button
+              ><button type="button" data-action="1" aria-pressed="false">
+                B</button
+              ><button type="button" data-action="2" aria-pressed="false">
+                C
+              </button>
+            </div>
+            <p id="trace-caption"></p>
+            <p class="muted">
+              On a narrow screen, swipe the table or focus it and use the arrow
+              keys.
+            </p>
+            <div
+              class="table-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Round contributions table. Scroll horizontally if needed."
+            >
+              <table>
+                <caption>
+                  Selected state/action · contribution to the retained target
+                </caption>
+                <thead>
+                  <tr>
+                    <th>Round</th>
+                    <th>Samples</th>
+                    <th>Raw mean</th>
+                    <th>Rollout share</th>
+                    <th>Pooled share</th>
+                  </tr>
+                </thead>
+                <tbody id="contributions"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="policy-panel">
+            <div class="panel-head">
+              <h3>From scores to actions</h3>
+              <span id="temperature-tag" class="tag">Saved temperature</span>
+            </div>
+            <label class="temperature" for="temperature"
+              >Readout temperature <output id="temp-value">0.125</output
+              ><input
+                id="temperature"
+                type="range"
+                min="0.02"
+                max="2"
+                step="0.005"
+                value="0.125"
+                aria-describedby="calculation-note" /></label
+            ><button id="reset-temperature" type="button" class="text-button">
+              Restore study temperature
+            </button>
+            <p id="calculation-note" class="muted">
+              Saved study readout. Changes below are your calculation, not new
+              experimental results.
+            </p>
+            <div id="policies"></div>
+            <p class="muted">
+              Probability bars use the full target. The history trace below uses
+              the fixed full-window denominator; partial stages are
+              contributions, not fitted policies.
+            </p>
+            <div id="target-trace"></div>
+            <p id="coverage"></p>
+          </div>
+        </div>
+        <div class="handoff">
+          <div>
+            <h3>Keep a review</h3>
+            <p>
+              Download the saved evidence and your current calculation. Notes
+              stay in this browser.
+            </p>
+            <label for="note">Your note</label
+            ><textarea
+              id="note"
+              rows="2"
+              maxlength="2000"
+              placeholder="What would you check next?"
+            ></textarea>
+            <div class="exports">
+              <button id="export-json" type="button">
+                Export review JSON ↓</button
+              ><button id="export-csv" type="button">Export action CSV ↓</button
+              ><button id="clear-note" type="button" class="text-button">
+                Clear note
+              </button>
+            </div>
+            <p id="save-status" role="status"></p>
+          </div>
+          <details class="native-detail">
+            <summary>What did the native update do?</summary>
+            <p>
+              One CPU optimizer step with a substituted table model. This checks
+              the released loss and replay plumbing; it does not train the
+              original CNN to convergence.
+            </p>
+            <p>
+              The importance-weighted target is an analytical control. Its saved
+              native step still uses the original unweighted loss.
+            </p>
+            <div id="native"></div>
+          </details>
+        </div>
+      </section>
+      <section class="outcome-section" id="outcomes" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / Every outcome</p>
+            <h2>Keep the losses in view.</h2>
+          </div>
+          <p>Each mark is one saved case.<br />Select a mark to inspect it.</p>
+        </div>
+        <p class="muted">
+          Green: pooled wins. Apricot: pooled losses. Height shows the absolute
+          reward difference.
+        </p>
+        <div
+          id="outcome-plot"
+          class="outcome-plot"
+          role="group"
+          aria-label="Pooled minus rollout reward differences"
+        ></div>
+        <p>
+          Mean paired difference <strong>+0.00649</strong>. Prespecified
+          seed-cluster bootstrap 95% interval
+          <strong>[−0.00201, +0.01513]</strong>. Four exploration settings share
+          each of 32 reward seeds.
+        </p>
+        <details>
+          <summary>Read all case differences as a table</summary>
+          <div
+            class="table-scroll outcome-table"
+            tabindex="0"
+            role="region"
+            aria-label="All case differences"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Seed</th>
+                  <th>Exploration</th>
+                  <th>Pooled − rollout reward</th>
+                </tr>
+              </thead>
+              <tbody id="outcome-rows"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      <section class="reading">
+        <p class="eyebrow">03 / Evidence & boundaries</p>
+        <details>
+          <summary>Why normalization timing matters</summary>
+          <p>
+            RDA2C turns replayed advantage labels into the actor’s score model.
+            A separate affine transform for each rollout becomes part of that
+            retained history. With different behavior action frequencies, mixing
+            those transforms need not equal one common transform of the pooled
+            history.
+          </p>
+          <p>
+            The paper already analyzes action-sampling mismatch and stale
+            replay. This finite diagnostic makes normalization timing
+            inspectable; it does not claim those concerns are new.
+          </p>
+        </details>
+        <details>
+          <summary>What the three arms compare</summary>
+          <p>
+            All arms use the same 384 transitions in each case. The rollout arm
+            applies the released Atari normalization expression before
+            retention. The pooled control retains raw advantages and normalizes
+            the whole window. The importance-weighted pooled control uses
+            self-normalized inverse behavior probabilities within each
+            state/action cell.
+          </p>
+          <p>
+            The pooled control is not a MuJoCo reproduction: that implementation
+            uses sampled batches, population standard deviation and continuous
+            quadratic scores. Importance weighting is descriptive here, with no
+            prespecified secondary confidence interval.
+          </p>
+        </details>
+        <details>
+          <summary>How the results were checked</summary>
+          <p>
+            The inputs, runner and scalar checker were frozen before scoring.
+            Across 128 cases: 49,152 authored transitions, 384 native update
+            calls and 384 native replay buffers. The checker reconstructs
+            labels, targets, probabilities, exact reward, effective sample sizes
+            and first-step losses and scores. A fresh run reproduced both saved
+            result files byte for byte.
+          </p>
+          <p>
+            The native functions come from RDA2C commit fab78459, with the MIT
+            notices retained. The adapter avoids the CUDA/EnvPool entrypoint and
+            uses a CPU table model. Full source and reproduction instructions
+            are in the repository.
+          </p>
+        </details>
+        <details>
+          <summary>What this cannot establish</summary>
+          <p>
+            These are stationary authored bandits with exact advantages, not
+            Atari or MuJoCo benchmarks, noisy critics, long-horizon control or
+            deployed systems. The primary interval includes zero. No general
+            performance improvement, training-speed claim, coverage guarantee or
+            admissions availability follows from this study.
+          </p>
+          <p>
+            Accessibility checks and remaining manual gaps are recorded in the
+            repository. The paper’s benchmark findings remain author-reported.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Replay Room / Harsh Kashyap</span
+      ><a
+        href="https://github.com/Harsh23Kashyap/replay-room/blob/main/FINDINGS.md"
+        >Findings & limitations ↗</a
+      ><a
+        href="https://github.com/Harsh23Kashyap/replay-room/blob/main/vendor/LICENSE"
+        >Source license ↗</a
+      >
+    </footer>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
