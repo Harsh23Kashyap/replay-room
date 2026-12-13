@@ -1,0 +1,13 @@
+{
+  "PROTOCOL.md": "aef1e8ebd40b367a3a394721cd48b750f43dc484e8e0eff0e60f98af82617446",
+  "inputs/cases.json": "05a153a284baa70ed9bb7ad50130d054276a2f5e72f6e8914f1198ad91e5c266",
+  "study/run.py": "6d61b2c5662d060f450abf2485ab2bee57951fc8689eac690710c9e840e2b903",
+  "study/check.py": "9f314a9babd625a5d95f7e1a84e65a9c64e7b36e3722f4a46333f195ebaccf63",
+  "vendor/rda2c_atari_gae.py": "aa05f4f617751f8286dabc7bf5b0dfa9fca9cfa51eb8c084264477c3268f68b5",
+  "vendor/LICENSE": "f2f688eba2ad0fc903cac62d65fc04827599f3e9fa8fa68a5ea82e9d01b510a7",
+  "results/first/records.json": "9831bf9a0f92349c059eaae7a779a48979b6ae7375c338d526c2280a7bf92a61",
+  "results/first/summary.json": "0ded6d96fe4d15dd3653d1e6e252be42f94f81807cec4fb274c3fad94dd2259c",
+  "results/fresh/records.json": "9831bf9a0f92349c059eaae7a779a48979b6ae7375c338d526c2280a7bf92a61",
+  "results/fresh/summary.json": "0ded6d96fe4d15dd3653d1e6e252be42f94f81807cec4fb274c3fad94dd2259c",
+  "FINDINGS.md": "438fe7e943be73023a86df1952aaf58d59b84abcc8161ba6d5ab44122205ebe2"
+}

@@ -57,7 +57,13 @@
     "coverage": "Full extracted text to EOF, including proofs, tables, captions and references. Figures have not yet been visually inspected.",
     "pdf_sha256": "884e49f17914fe43a56033798b1e8485068e6b8b15998313f1d47febed97c55c",
     "text_sha256": "d9ff8ca3e65355e52d9cc6a227fc07c12322dd0b3a2106b52efc03ad425ab691",
-    "extraction_warning": "Font type/embedded-font mismatch emitted by pdftotext; exit zero; readable extraction."
+    "extraction_warning": "Font type/embedded-font mismatch emitted by pdftotext; exit zero; readable extraction.",
+    "visual_inspection": {
+      "rendered_pages": [
+        3
+      ],
+      "checked": "Figure1 replay architecture and entropy-map equation; remaining figures not visually audited."
+    }
   },
   "code": {
     "repository": "https://github.com/InsultedByMaths/rda2c",
@@ -70,7 +76,17 @@
     ],
     "atari_lines": 621,
     "other_files": "Not read; no full repository coverage claim.",
-    "execution": "No source methods, training or experiment executed."
+    "execution": "Isolated unchanged Atari replay/update/temperature and normalization on authored CPU tabular diagnostic; no full training.",
+    "selected_mujoco_ranges_read": [
+      [
+        1,
+        185
+      ],
+      [
+        410,
+        570
+      ]
+    ]
   },
-  "study": "No protocol frozen, no results, no application or publication yet."
+  "study": "Prospective b1b8ea1; independent checker and fresh byte comparison completed."
 }

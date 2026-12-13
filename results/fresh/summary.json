@@ -1,0 +1,16 @@
+{
+  "cases": 128,
+  "transitions": 49152,
+  "native_updates": 384,
+  "primary_mean_value_delta": 0.006489973269687252,
+  "primary_seed_cluster_interval": [
+    -0.0020088217924640983,
+    0.015126850900393264
+  ],
+  "case_wins": 71,
+  "case_ties": 0,
+  "case_losses": 57,
+  "secondary_ips_mean_delta": 0.014239489082517275,
+  "missing_cells": 0,
+  "scope": "Authored stationary two-state bandits; exact empirical regression targets and one native tabular update, not full Atari training."
+}
