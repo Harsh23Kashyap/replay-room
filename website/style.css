@@ -152,11 +152,6 @@ nav button {
   grid-template-columns: 1.25fr 1fr;
   gap: 72px;
   align-items: center;
-  background: radial-gradient(
-    ellipse at 95% 30%,
-    color-mix(in srgb, var(--accent) 6%, transparent),
-    transparent 55%
-  );
 }
 h1,
 h2 {
@@ -195,7 +190,7 @@ p {
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -214,7 +209,7 @@ p {
   font-weight: 700;
 }
 .byline {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 20px;
   max-width: 380px;
@@ -342,7 +337,7 @@ select {
   gap: 4px;
 }
 .segmented button {
-  font-size: 12px;
+  font-size: 13px;
   padding: 6px 10px;
 }
 .muted {
@@ -350,7 +345,7 @@ select {
   font-size: 13px;
 }
 .tag {
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: 0.02em;
   padding: 4px 6px;
   border: 1px solid var(--line);
@@ -369,7 +364,7 @@ select {
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 .round-label {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.2;
 }
 .round-label strong {
@@ -397,7 +392,7 @@ select {
   stroke: var(--line);
 }
 .tape small {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   text-align: right;
 }
@@ -409,11 +404,11 @@ select {
   margin: 18px 0;
 }
 .trace-controls button {
-  font-size: 12px;
+  font-size: 13px;
   padding: 7px 10px;
 }
 .trace-controls output {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin-left: auto;
 }
@@ -421,7 +416,7 @@ select {
   display: flex;
   gap: 6px;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 22px;
 }
 .action-pick span {
@@ -445,7 +440,7 @@ select {
 .table-scroll table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 th,
@@ -467,7 +462,7 @@ caption {
   text-align: left;
   padding: 9px 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   white-space: normal;
 }
 .temperature {
@@ -492,7 +487,7 @@ input[type="range"] {
   padding-left: 0;
   text-decoration: underline;
   text-underline-offset: 4px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .policy {
   padding: 18px 0;
@@ -514,7 +509,7 @@ input[type="range"] {
   grid-template-columns: 18px 1fr 55px;
   gap: 8px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 8px;
 }
 .prob-track {
@@ -541,7 +536,7 @@ input[type="range"] {
 .target-row {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   border-bottom: 1px dashed var(--line);
   padding: 8px 0;
 }
@@ -550,7 +545,7 @@ input[type="range"] {
   font-weight: 500;
 }
 #coverage {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 18px;
 }
@@ -575,7 +570,7 @@ textarea {
   margin-top: 12px;
 }
 .exports button {
-  font-size: 12px;
+  font-size: 13px;
 }
 .native-detail {
   align-self: start;
@@ -589,12 +584,12 @@ textarea {
 .native-row {
   border-top: 1px solid var(--line);
   padding: 12px 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .native-row code {
   display: block;
   overflow-wrap: anywhere;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 5px;
 }
 .outcome-section {
@@ -663,7 +658,7 @@ footer {
   display: flex;
   gap: 25px;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 #load-state {
@@ -734,11 +729,11 @@ footer {
   nav {
     width: 100%;
     gap: 20px;
-    font-size: 12px;
+    font-size: 13px;
     justify-content: space-between;
   }
   nav button {
-    font-size: 11px;
+    font-size: 13px;
     padding: 5px 8px;
   }
   .wordmark {
@@ -821,7 +816,7 @@ footer {
     padding-top: 30px;
   }
   .tag {
-    font-size: 9px;
+    font-size: 13px;
   }
   .exports {
     gap: 8px;
@@ -863,4 +858,83 @@ footer {
 }
 .table-scroll table {
   min-width: 360px;
+}
+
+.interval {
+  height: 128px;
+}
+.interval text {
+  font-size: 14px;
+}
+.table-scroll {
+  max-height: 420px;
+}
+#desk:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
+}
+@media (max-width: 900px) {
+  .opening {
+    grid-template-columns: 1fr;
+  }
+  .finding {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 24px 0 0;
+  }
+}
+@media (min-width: 601px) and (max-width: 1000px) {
+  .policy-title {
+    display: block;
+  }
+  .policy-title strong {
+    display: block;
+  }
+}
+
+.handoff > *,
+.toolbar > label {
+  min-width: 0;
+}
+.interval .axis,
+.tape .axis {
+  stroke: var(--muted);
+}
+
+.loading-preview {
+  min-height: 640px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.preview-heading {
+  width: 45%;
+  height: 40px;
+  background: var(--panel);
+  margin-bottom: 28px;
+}
+.preview-toolbar {
+  height: 88px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin-bottom: 32px;
+}
+.preview-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+.preview-columns span {
+  display: block;
+  height: 64px;
+  background: var(--panel);
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .preview-columns {
+    grid-template-columns: 1fr;
+  }
+  .preview-columns > div:last-child {
+    display: none;
+  }
 }

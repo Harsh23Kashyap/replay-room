@@ -12,7 +12,13 @@ let data,
   rounds = 4,
   timer = null,
   temperature = 0.125,
-  visible = [];
+  visible = [],
+  ready = false,
+  loadEpoch = 0;
+const notes = new Map(),
+  clearedNotes = new Map();
+const evidenceHash =
+  "9b33bf27a4670de0a4be55d763f4bab54a96a2d127cc4f996c6109716f0501ea";
 const number = (x, d = 4) => Number(x).toFixed(d),
   signed = (x) =>
     (x >= 0 ? "+" : "") +
@@ -20,31 +26,56 @@ const number = (x, d = 4) => Number(x).toFixed(d),
 function stop() {
   clearInterval(timer);
   timer = null;
-  $("play").textContent = "Play history";
+  $("play").textContent = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "Next rollout"
+    : "Play history";
+  $("case-caption").setAttribute("aria-live", "polite");
 }
 function noteKey() {
   return `replay-room-note-${item.id}`;
 }
 function loadNote() {
-  try {
-    $("note").value = localStorage.getItem(noteKey()) || "";
-    $("save-status").textContent = "";
-  } catch {
-    $("save-status").textContent =
-      "Local notes are unavailable in this browser.";
+  if (!notes.has(item.id)) {
+    try {
+      notes.set(item.id, localStorage.getItem(noteKey()) || "");
+    } catch {
+      notes.set(item.id, "");
+    }
   }
+  $("note").value = notes.get(item.id);
+  $("save-status").textContent =
+    "Notes belong to this saved case and stay in this browser.";
+  $("undo-note").disabled = !clearedNotes.has(item.id);
 }
-function choose(id) {
+function choose(id, options = {}) {
+  if (!ready || !data) return;
+  const selected = data.cases.find((c) => c.id === Number(id));
+  if (!selected) return;
   stop();
-  item = data.cases.find((c) => c.id === Number(id));
-  rounds = 4;
-  temperature = 0.125;
+  item = selected;
+  rounds =
+    Number.isInteger(options.rounds) &&
+    options.rounds >= 0 &&
+    options.rounds <= 4
+      ? options.rounds
+      : 4;
+  temperature =
+    Number.isFinite(options.temperature) &&
+    options.temperature >= 0.02 &&
+    options.temperature <= 2
+      ? options.temperature
+      : 0.125;
+  state = [0, 1].includes(options.state) ? options.state : state;
+  action = [0, 1, 2].includes(options.action) ? options.action : action;
   $("temperature").value = temperature;
+  temperature = Number($("temperature").value);
   $("case").value = item.id;
   loadNote();
   render();
 }
-function filter() {
+function filter(preferredId, options) {
+  if (!ready || !data) return;
+  stop();
   const mode = $("filter").value;
   visible = data.cases.filter(
     (c) =>
@@ -60,12 +91,50 @@ function filter() {
     ),
   );
   if (!visible.length) {
-    $("case-caption").textContent = "No cases match this filter.";
+    item = null;
+    $("case-caption").textContent =
+      "No cases match this filter. Show all cases to continue.";
+    $("case-review").hidden = true;
+    $("previous").disabled = true;
+    $("next-case").disabled = true;
     return;
   }
-  choose(visible.some((c) => c.id === item?.id) ? item.id : visible[0].id);
+  $("case-review").hidden = false;
+  const id = preferredId ?? item?.id;
+  const selected = visible.find((c) => c.id === Number(id)) || visible[0];
+  const preserve =
+    options ||
+    (item?.id === selected.id ? { rounds, temperature, state, action } : {});
+  choose(selected.id, preserve);
+}
+function syncLink() {
+  if (!ready || !item) return;
+  const q = new URLSearchParams({
+    case: String(item.id + 1),
+    filter: $("filter").value,
+    state: String(state),
+    action: String(action),
+    rounds: String(rounds),
+    temperature: String(temperature),
+  });
+  history.replaceState(null, "", location.pathname + "?" + q + location.hash);
+}
+function drawSummary() {
+  if (!ready || !data) return;
+  const svg = document.querySelector(".interval"),
+    width = Math.max(240, svg.clientWidth),
+    [lo, hi] = data.summary.primary_seed_cluster_interval;
+  const x = (v) => 24 + ((v - lo) / (hi - lo)) * (width - 48),
+    mean = data.summary.primary_mean_value_delta;
+  svg.setAttribute("viewBox", `0 0 ${width} 128`);
+  svg.innerHTML = `<title id="ci-title">Mean reward difference and uncertainty</title><desc id="ci-desc">Mean ${mean}; seed-cluster 95 percent interval ${lo} to ${hi}. The interval includes zero.</desc><path d="M24 62H${width - 24}" class="axis"/><path d="M${x(0)} 35V92" class="zero"/><path d="M${x(lo)} 62H${x(hi)}M${x(lo)} 51V73M${x(hi)} 51V73" class="ci"/><circle cx="${x(mean)}" cy="62" r="6"/><text x="24" y="20">${lo.toFixed(5)}</text><text x="${width - 24}" y="20" text-anchor="end">+${hi.toFixed(5)}</text><text x="${x(0)}" y="103" text-anchor="middle">0</text><text x="${x(mean)}" y="122" text-anchor="middle">Mean +${mean.toFixed(5)}</text>`;
 }
 function render() {
+  if (!ready || !item) return;
+  $("temperature").setAttribute(
+    "aria-valuetext",
+    `${temperature.toFixed(3)} readout temperature`,
+  );
   const delta = item.arms[1].value - item.arms[0].value,
     calculations = calculate(item, temperature),
     custom = Math.abs(temperature - 0.125) > 1e-10;
@@ -99,17 +168,24 @@ function render() {
   $("tapes").innerHTML = item.round_moments
     .map(
       (m, t) =>
-        `<div class="tape ${t < rounds ? "active" : ""}"><div class="round-label">Round<br><strong>${t + 1}</strong></div><svg viewBox="0 0 200 35" role="img" aria-label="Round ${t + 1}: raw mean ${number(m.mean)}, sample standard deviation ${number(m.sample_std)}"><path class="axis" d="M4 17.5H196M100 3V32"/><path class="spread" d="M${x(m.mean - m.sample_std)} 17.5H${x(m.mean + m.sample_std)}"/><circle cx="${x(m.mean)}" cy="17.5" r="4"/></svg><small>μ ${number(m.mean, 2)}<br>σ ${number(m.sample_std, 2)}</small></div>`,
+        `<div class="tape ${t < rounds ? "active" : ""}"><div class="round-label">Round<br><strong>${t + 1}</strong></div><svg viewBox="0 0 200 35" role="img" aria-label="Round ${t + 1}: raw mean ${m.mean}, sample standard deviation ${m.sample_std}"><path class="axis" d="M4 17.5H196M100 3V32"/><path class="spread" d="M${x(m.mean - m.sample_std)} 17.5H${x(m.mean + m.sample_std)}"/><circle cx="${x(m.mean)}" cy="17.5" r="4"/></svg><small>μ ${number(m.mean)}<br>σ ${number(m.sample_std)}</small></div>`,
     )
     .join("");
-  $("progress").textContent = `${rounds} / 4 retained`;
+  $("progress").textContent = `${rounds} / 4 shown`;
   const cells = item.contributions[state][action];
   $("trace-caption").textContent =
     `State ${state}, action ${"ABC"[action]} · reward ${number(item.rewards[state][action])}. Contributions use all four retained rounds as the denominator.`;
   $("contributions").innerHTML = cells
     .map(
       (c, t) =>
-        `<tr><td>${t + 1}${t < rounds ? " · shown" : ""}</td><td>${c.count}</td><td>${c.raw_mean === null ? "No samples" : number(c.raw_mean)}</td>${[0, 1].map((k) => `<td>${number(c.weighted_sums[k] / cells.reduce((s, v) => s + v.weights[k], 0))}</td>`).join("")}</tr>`,
+        `<tr><td>${t + 1}${t < rounds ? " · shown" : ""}</td><td>${c.count}</td><td>${c.raw_mean === null ? "No samples" : number(c.raw_mean)}</td>${[
+          0, 1, 2,
+        ]
+          .map((k) => {
+            const denominator = cells.reduce((s, v) => s + v.weights[k], 0);
+            return `<td>${number(denominator ? c.weighted_sums[k] / denominator : 0)}</td>`;
+          })
+          .join("")}</tr>`,
     )
     .join("");
   $("policies").innerHTML = calculations
@@ -141,6 +217,8 @@ function render() {
     .forEach((b) =>
       b.classList.toggle("selected", Number(b.dataset.case) === item.id),
     );
+  $("undo-note").disabled = !clearedNotes.has(item.id);
+  syncLink();
 }
 function outcomes() {
   const deltas = data.cases.map((c) => c.arms[1].value - c.arms[0].value),
@@ -151,19 +229,16 @@ function outcomes() {
       b.type = "button";
       b.dataset.case = c.id;
       b.className = deltas[i] < 0 ? "loss" : "";
-      b.style.setProperty(
-        "--height",
-        `${5 + (Math.abs(deltas[i]) / max) * 31}px`,
-      );
+      b.style.setProperty("--height", `${(Math.abs(deltas[i]) / max) * 36}px`);
       b.setAttribute(
         "aria-label",
         `Case ${c.id + 1}: pooled minus rollout ${signed(deltas[i])}`,
       );
       b.title = b.getAttribute("aria-label");
       b.onclick = () => {
+        if (!ready) return;
         $("filter").value = "all";
-        filter();
-        choose(c.id);
+        filter(c.id);
         $("desk").scrollIntoView({
           behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
             ? "auto"
@@ -182,6 +257,7 @@ function outcomes() {
     .join("");
 }
 function download(name, body, type) {
+  if (!ready || !item) return;
   const url = URL.createObjectURL(new Blob([body], { type }));
   const a = document.createElement("a");
   a.href = url;
@@ -190,7 +266,8 @@ function download(name, body, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   $("save-status").textContent = "Export prepared for download.";
 }
-$("export-json").onclick = () =>
+$("export-json").onclick = () => {
+  if (!ready || !item) return;
   download(
     `replay-room-case-${item.id + 1}.json`,
     JSON.stringify(
@@ -200,6 +277,8 @@ $("export-json").onclick = () =>
         paper: data.paper,
         protocol_commit: data.protocol_commit,
         saved_case: item,
+        selection: { state, action, rounds, filter: $("filter").value },
+        review_url: location.href,
         note: $("note").value,
         user_calculation: {
           temperature,
@@ -212,7 +291,9 @@ $("export-json").onclick = () =>
     ),
     "application/json",
   );
+};
 $("export-csv").onclick = () => {
+  if (!ready || !item) return;
   const calc = calculate(item, temperature),
     rows = [
       [
@@ -252,58 +333,92 @@ $("export-csv").onclick = () => {
     "text/csv",
   );
 };
-$("note").oninput = () => {
+function saveNote() {
+  if (!ready || !item) return false;
+  notes.set(item.id, $("note").value);
   try {
     localStorage.setItem(noteKey(), $("note").value);
-    $("save-status").textContent = "Note saved on this device.";
+    $("save-status").textContent = "Note saved for this case on this device.";
+    return true;
   } catch {
     $("save-status").textContent =
-      "Could not save locally; export your note instead.";
+      "Storage is unavailable. This tab retains the case note; export it before closing.";
+    return false;
   }
-};
+}
+$("note").oninput = saveNote;
 $("clear-note").onclick = () => {
+  if (!ready || !item) return;
+  clearedNotes.set(item.id, $("note").value);
   $("note").value = "";
-  try {
-    localStorage.removeItem(noteKey());
-    $("save-status").textContent = "Note cleared.";
-  } catch {
-    $("save-status").textContent = "Local storage is unavailable.";
-  }
+  const stored = saveNote();
+  $("undo-note").disabled = false;
+  $("save-status").textContent =
+    (stored
+      ? "Note cleared for this case."
+      : "Note cleared in this tab; storage is unavailable.") +
+    " Undo is available.";
+  $("note").focus();
 };
-$("filter").onchange = filter;
+$("undo-note").onclick = () => {
+  if (!ready || !item || !clearedNotes.has(item.id)) return;
+  $("note").value = clearedNotes.get(item.id);
+  clearedNotes.delete(item.id);
+  saveNote();
+  $("undo-note").disabled = true;
+  $("note").focus();
+};
+$("filter").onchange = () => filter();
 $("case").onchange = () => choose($("case").value);
-$("previous").onclick = () => choose(visible[visible.indexOf(item) - 1].id);
-$("next-case").onclick = () => choose(visible[visible.indexOf(item) + 1].id);
+$("previous").onclick = () => {
+  if (ready && item && visible.indexOf(item) > 0)
+    choose(visible[visible.indexOf(item) - 1].id);
+};
+$("next-case").onclick = () => {
+  if (ready && item && visible.indexOf(item) < visible.length - 1)
+    choose(visible[visible.indexOf(item) + 1].id);
+};
 for (const b of document.querySelectorAll("[data-state]"))
   b.onclick = () => {
+    if (!ready || !item) return;
+    stop();
     state = Number(b.dataset.state);
     render();
   };
 for (const b of document.querySelectorAll("[data-action]"))
   b.onclick = () => {
+    if (!ready || !item) return;
+    stop();
     action = Number(b.dataset.action);
     render();
   };
 $("temperature").oninput = () => {
+  if (!ready || !item) return;
+  stop();
   temperature = Number($("temperature").value);
   render();
 };
 $("reset-temperature").onclick = () => {
+  if (!ready || !item) return;
+  stop();
   temperature = 0.125;
   $("temperature").value = temperature;
   render();
 };
 $("step").onclick = () => {
+  if (!ready || !item) return;
   stop();
   rounds = rounds === 4 ? 1 : rounds + 1;
   render();
 };
 $("rewind").onclick = () => {
+  if (!ready || !item) return;
   stop();
   rounds = 0;
   render();
 };
 $("play").onclick = () => {
+  if (!ready || !item) return;
   if (timer) {
     stop();
     return;
@@ -315,6 +430,7 @@ $("play").onclick = () => {
   }
   rounds = 0;
   render();
+  $("case-caption").setAttribute("aria-live", "off");
   $("play").textContent = "Stop history";
   timer = setInterval(() => {
     rounds++;
@@ -336,24 +452,94 @@ $("theme").onclick = () => {
   $("theme").textContent = light ? "Dark view" : "Light view";
   $("theme").setAttribute("aria-pressed", String(light));
 };
+function lock(yes) {
+  for (const e of document.querySelectorAll(
+    "#desk button,#desk select,#desk input,#desk textarea,#outcomes button",
+  ))
+    e.disabled = yes;
+}
 async function load() {
+  const token = ++loadEpoch,
+    previous =
+      ready && item
+        ? {
+            id: item.id,
+            filter: $("filter").value,
+            state,
+            action,
+            rounds,
+            temperature,
+          }
+        : null;
+  ready = false;
+  item = null;
+  stop();
+  lock(true);
+  $("desk").hidden = true;
+  $("outcomes").hidden = true;
+  $("retry").hidden = true;
+  $("loading-preview").hidden = false;
+  $("load-state").textContent = "Loading and verifying saved evidence…";
   try {
     const response = await fetch("data.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("Saved evidence did not load.");
-    data = await response.json();
-    if (data.cases?.length !== 128)
-      throw new Error("Saved evidence is incomplete.");
-    $("load-state").replaceChildren();
+    if (!response.ok) throw Error("HTTP " + response.status);
+    const bytes = await response.arrayBuffer();
+    const actual = [
+      ...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    ]
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("");
+    if (actual !== evidenceHash)
+      throw Error("Saved evidence hash does not match");
+    const incoming = JSON.parse(new TextDecoder().decode(bytes));
+    if (incoming.cases?.length !== 128)
+      throw Error("Saved evidence is incomplete");
+    if (token !== loadEpoch) return;
+    data = incoming;
+    ready = true;
+    lock(false);
+    $("loading-preview").hidden = true;
+    $("load-state").textContent = "Saved evidence verified.";
     $("desk").hidden = false;
     $("outcomes").hidden = false;
+    const q = new URLSearchParams(location.search),
+      mode = previous?.filter || q.get("filter");
+    $("filter").value = ["all", "wins", "losses"].includes(mode) ? mode : "all";
     outcomes();
-    filter();
-  } catch {
-    $("load-state").textContent = "Saved evidence could not be loaded. ";
-    const b = document.createElement("button");
-    b.textContent = "Retry loading evidence";
-    b.onclick = load;
-    $("load-state").append(b);
+    drawSummary();
+    filter(
+      previous?.id ?? (q.has("case") ? Number(q.get("case")) - 1 : 0),
+      previous || {
+        state: Number(q.get("state")),
+        action: Number(q.get("action")),
+        rounds: q.has("rounds") ? Number(q.get("rounds")) : 4,
+        temperature: q.has("temperature")
+          ? Number(q.get("temperature"))
+          : 0.125,
+      },
+    );
+  } catch (error) {
+    if (token !== loadEpoch) return;
+    ready = false;
+    data = null;
+    item = null;
+    stop();
+    lock(true);
+    $("desk").hidden = true;
+    $("outcomes").hidden = true;
+    $("load-state").textContent =
+      "Saved evidence could not load. " +
+      error.message +
+      ". Retry to restore the inspector.";
+    $("loading-preview").hidden = true;
+    $("retry").hidden = false;
   }
 }
+$("retry").onclick = async () => {
+  await load();
+  if (ready && item) $("case-caption").focus();
+};
+matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", stop);
+$("note").addEventListener("focus", stop);
+window.addEventListener("resize", drawSummary);
 load();

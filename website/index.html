@@ -9,6 +9,10 @@
     />
     <meta name="theme-color" content="#251e2b" />
     <title>Replay Room · Advantage labels under a lens</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23251e2b%27/%3E%3Cpath d=%27M5 8h22M5 16h22M5 24h22M11 4v24M21 4v24%27 stroke=%27%23ffbd87%27 stroke-width=%272%27/%3E%3C/svg%3E"
+    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -80,6 +84,15 @@
         </div>
       </section>
       <div id="load-state" role="status">Loading saved evidence…</div>
+      <button id="retry" type="button" hidden>Retry loading evidence</button>
+      <div id="loading-preview" class="loading-preview" aria-hidden="true">
+        <div class="preview-heading"></div>
+        <div class="preview-toolbar"></div>
+        <div class="preview-columns">
+          <div><span></span><span></span><span></span><span></span></div>
+          <div><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
       <section id="desk" tabindex="-1" aria-labelledby="desk-title" hidden>
         <div class="section-heading">
           <div>
@@ -109,141 +122,152 @@
             </button>
           </div>
         </div>
-        <div id="case-caption" class="case-caption" role="status"></div>
-        <div class="workspace">
-          <div class="replay-panel">
-            <div class="panel-head">
-              <h3>Four retained rollouts</h3>
-              <div class="segmented" role="group" aria-label="State">
-                <button type="button" data-state="0" aria-pressed="true">
-                  State 0</button
-                ><button type="button" data-state="1" aria-pressed="false">
-                  State 1
+        <div
+          id="case-caption"
+          class="case-caption"
+          role="status"
+          tabindex="-1"
+        ></div>
+        <div id="case-review">
+          <div class="workspace">
+            <div class="replay-panel">
+              <div class="panel-head">
+                <h3>Four retained rollouts</h3>
+                <div class="segmented" role="group" aria-label="State">
+                  <button type="button" data-state="0" aria-pressed="true">
+                    State 0</button
+                  ><button type="button" data-state="1" aria-pressed="false">
+                    State 1
+                  </button>
+                </div>
+              </div>
+              <p class="muted">
+                Bars show each whole rollout’s raw advantage mean and spread.
+                These labels were collected under different behavior policies.
+              </p>
+              <div id="tapes"></div>
+              <div class="trace-controls">
+                <button id="play" type="button">Play history</button
+                ><button id="step" type="button">Next rollout</button
+                ><button id="rewind" type="button">Reset history</button
+                ><output id="progress">4 / 4 shown</output>
+              </div>
+              <div
+                class="action-pick"
+                role="group"
+                aria-label="Inspect action contributions"
+              >
+                <span>Trace an action</span
+                ><button type="button" data-action="0" aria-pressed="true">
+                  A</button
+                ><button type="button" data-action="1" aria-pressed="false">
+                  B</button
+                ><button type="button" data-action="2" aria-pressed="false">
+                  C
                 </button>
               </div>
+              <p id="trace-caption"></p>
+              <p class="muted">
+                On a narrow screen, swipe the table or focus it and use the
+                arrow keys.
+              </p>
+              <div
+                class="table-scroll"
+                tabindex="0"
+                role="region"
+                aria-label="Round contributions table. Scroll horizontally if needed."
+              >
+                <table>
+                  <caption>
+                    Selected state/action · contribution to the retained target
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Round</th>
+                      <th scope="col">Samples</th>
+                      <th scope="col">Raw mean</th>
+                      <th scope="col">Rollout share</th>
+                      <th scope="col">Pooled share</th>
+                      <th scope="col">Weighted pooled share</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contributions"></tbody>
+                </table>
+              </div>
             </div>
-            <p class="muted">
-              Bars show each whole rollout’s raw advantage mean and spread.
-              These labels were collected under different behavior policies.
-            </p>
-            <div id="tapes"></div>
-            <div class="trace-controls">
-              <button id="play" type="button">Play history</button
-              ><button id="step" type="button">Next rollout</button
-              ><button id="rewind" type="button">Reset history</button
-              ><output id="progress">4 / 4 retained</output>
-            </div>
-            <div
-              class="action-pick"
-              role="group"
-              aria-label="Inspect action contributions"
-            >
-              <span>Trace an action</span
-              ><button type="button" data-action="0" aria-pressed="true">
-                A</button
-              ><button type="button" data-action="1" aria-pressed="false">
-                B</button
-              ><button type="button" data-action="2" aria-pressed="false">
-                C
+            <div class="policy-panel">
+              <div class="panel-head">
+                <h3>From scores to actions</h3>
+                <span id="temperature-tag" class="tag">Saved temperature</span>
+              </div>
+              <label class="temperature" for="temperature"
+                >Readout temperature <output id="temp-value">0.125</output
+                ><input
+                  id="temperature"
+                  type="range"
+                  min="0.02"
+                  max="2"
+                  step="0.005"
+                  value="0.125"
+                  aria-describedby="calculation-note" /></label
+              ><button id="reset-temperature" type="button" class="text-button">
+                Restore study temperature
               </button>
-            </div>
-            <p id="trace-caption"></p>
-            <p class="muted">
-              On a narrow screen, swipe the table or focus it and use the arrow
-              keys.
-            </p>
-            <div
-              class="table-scroll"
-              tabindex="0"
-              role="region"
-              aria-label="Round contributions table. Scroll horizontally if needed."
-            >
-              <table>
-                <caption>
-                  Selected state/action · contribution to the retained target
-                </caption>
-                <thead>
-                  <tr>
-                    <th>Round</th>
-                    <th>Samples</th>
-                    <th>Raw mean</th>
-                    <th>Rollout share</th>
-                    <th>Pooled share</th>
-                  </tr>
-                </thead>
-                <tbody id="contributions"></tbody>
-              </table>
+              <p id="calculation-note" class="muted">
+                Saved study readout. Changes below are your calculation, not new
+                experimental results.
+              </p>
+              <div id="policies"></div>
+              <p class="muted">
+                Probability bars use the full target. The history trace below
+                uses the fixed full-window denominator; partial stages are
+                contributions, not fitted policies.
+              </p>
+              <div id="target-trace"></div>
+              <p id="coverage"></p>
             </div>
           </div>
-          <div class="policy-panel">
-            <div class="panel-head">
-              <h3>From scores to actions</h3>
-              <span id="temperature-tag" class="tag">Saved temperature</span>
+          <div class="handoff">
+            <div>
+              <h3>Keep a review</h3>
+              <p>
+                Download the saved evidence and your current calculation. Notes
+                stay in this browser.
+              </p>
+              <label for="note">Your note</label
+              ><textarea
+                id="note"
+                rows="2"
+                maxlength="2000"
+                placeholder="What would you check next?"
+              ></textarea>
+              <div class="exports">
+                <button id="export-json" type="button">
+                  Export review JSON ↓</button
+                ><button id="export-csv" type="button">
+                  Export action CSV ↓</button
+                ><button id="clear-note" type="button" class="text-button">
+                  Clear note</button
+                ><button id="undo-note" type="button" disabled>
+                  Undo clear
+                </button>
+              </div>
+              <p id="save-status" role="status"></p>
             </div>
-            <label class="temperature" for="temperature"
-              >Readout temperature <output id="temp-value">0.125</output
-              ><input
-                id="temperature"
-                type="range"
-                min="0.02"
-                max="2"
-                step="0.005"
-                value="0.125"
-                aria-describedby="calculation-note" /></label
-            ><button id="reset-temperature" type="button" class="text-button">
-              Restore study temperature
-            </button>
-            <p id="calculation-note" class="muted">
-              Saved study readout. Changes below are your calculation, not new
-              experimental results.
-            </p>
-            <div id="policies"></div>
-            <p class="muted">
-              Probability bars use the full target. The history trace below uses
-              the fixed full-window denominator; partial stages are
-              contributions, not fitted policies.
-            </p>
-            <div id="target-trace"></div>
-            <p id="coverage"></p>
+            <details class="native-detail">
+              <summary>What did the native update do?</summary>
+              <p>
+                One CPU optimizer step with a substituted table model. This
+                checks the released loss and replay targets; it does not train
+                the original CNN to convergence.
+              </p>
+              <p>
+                The importance-weighted target is an analytical control. Its
+                saved native step still uses the original unweighted loss.
+              </p>
+              <div id="native"></div>
+            </details>
           </div>
-        </div>
-        <div class="handoff">
-          <div>
-            <h3>Keep a review</h3>
-            <p>
-              Download the saved evidence and your current calculation. Notes
-              stay in this browser.
-            </p>
-            <label for="note">Your note</label
-            ><textarea
-              id="note"
-              rows="2"
-              maxlength="2000"
-              placeholder="What would you check next?"
-            ></textarea>
-            <div class="exports">
-              <button id="export-json" type="button">
-                Export review JSON ↓</button
-              ><button id="export-csv" type="button">Export action CSV ↓</button
-              ><button id="clear-note" type="button" class="text-button">
-                Clear note
-              </button>
-            </div>
-            <p id="save-status" role="status"></p>
-          </div>
-          <details class="native-detail">
-            <summary>What did the native update do?</summary>
-            <p>
-              One CPU optimizer step with a substituted table model. This checks
-              the released loss and replay plumbing; it does not train the
-              original CNN to convergence.
-            </p>
-            <p>
-              The importance-weighted target is an analytical control. Its saved
-              native step still uses the original unweighted loss.
-            </p>
-            <div id="native"></div>
-          </details>
         </div>
       </section>
       <section class="outcome-section" id="outcomes" hidden>
@@ -281,10 +305,10 @@
             <table>
               <thead>
                 <tr>
-                  <th>Case</th>
-                  <th>Seed</th>
-                  <th>Exploration</th>
-                  <th>Pooled − rollout reward</th>
+                  <th scope="col">Case</th>
+                  <th scope="col">Seed</th>
+                  <th scope="col">Exploration</th>
+                  <th scope="col">Pooled − rollout reward</th>
                 </tr>
               </thead>
               <tbody id="outcome-rows"></tbody>
@@ -348,9 +372,9 @@
           <p>
             These are stationary authored bandits with exact advantages, not
             Atari or MuJoCo benchmarks, noisy critics, long-horizon control or
-            deployed systems. The primary interval includes zero. No general
-            performance improvement, training-speed claim, coverage guarantee or
-            admissions availability follows from this study.
+            deployed systems. The primary interval includes zero. The study does
+            not establish a general performance improvement, faster training or
+            a coverage guarantee.
           </p>
           <p>
             Accessibility checks and remaining manual gaps are recorded in the
